@@ -75,10 +75,10 @@ main{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
 .sec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .sec h3{font-size:17px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.it{display:grid;grid-template-columns:90px minmax(0,1fr) 80px 80px 40px;gap:8px;margin-bottom:8px;align-items:end}
+.it{display:grid;grid-template-columns:110px minmax(0,1fr) 40px;gap:8px;margin-bottom:8px;align-items:end}
 .it button{min-height:44px;padding:0;border-color:transparent;color:var(--mute);font-size:20px}
 .it button:hover{color:var(--brick)}
-@media(max-width:560px){.it{grid-template-columns:1fr 1fr 40px;padding:10px;border:1px solid var(--line);border-radius:8px}.it .d{grid-column:1/-1;order:-1}.it .c{grid-column:1/-1}}
+@media(max-width:560px){.it{grid-template-columns:84px minmax(0,1fr) 36px;gap:6px}}
 .it label{font-size:12px}
 .fotos{display:flex;flex-wrap:wrap;gap:10px}
 .ft{position:relative;width:96px;height:96px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
@@ -142,7 +142,7 @@ canvas.sig{display:block;width:100%;height:140px;background:#fff;border:1px dash
    </div>
 
    <div class="sec">
-    <h3>Insumos despachados <button type="button" class="sm" id="addItem">+ Agregar línea</button></h3>
+    <h3>Insumos despachados <button type="button" class="sm" id="addItem">+ Agregar insumo</button></h3>
     <div id="items"></div>
    </div>
 
@@ -293,12 +293,9 @@ function paintLogo(){for(const id of['hLogo','aLogo']){const el=$(id);el.textCon
 const fields=['fecha','origen','destino','solicitante','despachador','obs','receptor','rutRec'];
 function fillForm(){for(const k of fields)$('f-'+k).value=F[k]||'';renderItems();renderFotos();$('sgDName').textContent=F.despachador||'—';sigD.load(F.firmaD);sigR.load(F.firmaR);preview()}
 function renderItems(){$('items').innerHTML=F.items.map((it,i)=>`<div class="it" data-i="${i}">
- <div class="c"><label>Código</label><input data-k="cod" value="${esc(it.cod)}"></div>
- <div class="d"><label>Descripción del insumo</label><input data-k="desc" value="${esc(it.desc)}" placeholder="Ej: Guantes de nitrilo talla M"></div>
- <div><label>Unidad</label><input data-k="un" value="${esc(it.un)}" list="units"></div>
  <div><label>Cantidad</label><input data-k="cant" type="number" min="0" step="any" inputmode="decimal" value="${esc(it.cant)}"></div>
- <button type="button" data-del="${i}" aria-label="Quitar línea">×</button></div>`).join('')+
- '<datalist id="units"><option>un<option>caja<option>par<option>kg<option>lt<option>m<option>rollo<option>saco<option>paquete<option>galón</datalist>'}
+ <div><label>Detalle</label><input data-k="desc" value="${esc(it.desc)}" placeholder="Ej: Cajas de guantes de nitrilo talla M"></div>
+ <button type="button" data-del="${i}" aria-label="Quitar línea">×</button></div>`).join('')}
 function renderFotos(){$('fotos').innerHTML=F.fotos.map((f,i)=>`<div class="ft"><img src="${esc(f)}" alt="Foto ${i+1}"><button type="button" data-fdel="${i}" aria-label="Quitar foto">×</button></div>`).join('')+(F.fotos.length<3?'<button type="button" class="add" id="fotoAdd">+ Foto<br>(máx. 3)</button>':'')}
 $('form').addEventListener('input',e=>{const t=e.target;const row=t.closest('.it');if(row){F.items[+row.dataset.i][t.dataset.k]=t.value}else if(t.id.startsWith('f-'))F[t.id.slice(2)]=t.value;if(t.id==='f-despachador')$('sgDName').textContent=t.value||'—';saveDraft();preview()});
 $('form').addEventListener('click',e=>{const t=e.target;
@@ -319,8 +316,8 @@ function sheet(g){const its=g.items.filter(i=>i.desc||i.cant);const tot=its.redu
  <div class="sh-box"><small>GUÍA DE DESPACHO</small><small>BODEGA · INTERNA</small><b>N° ${g.numero?pad(g.numero):'——'}</b></div></div>
  ${g.estado?`<span class="sh-st ${esc(g.estado)}">${esc(g.estado.toUpperCase())}</span>`:''}
  <div class="sh-meta">${[['Fecha',fdate(g.fecha)],['Bodega de origen',g.origen],['Centro de cultivo',g.destino],['Piloto',g.solicitante],['Despachado por',g.despachador]].map(([l,v])=>`<div><span>${l}</span>${v?esc(v):'<span class="empty" style="display:inline;font-size:13px">—</span>'}</div>`).join('')}</div>
- <table><thead><tr><th>#</th><th>Código</th><th>Descripción</th><th>Unidad</th><th class="n">Cantidad</th></tr></thead><tbody>
- ${its.length?its.map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.cod)}</td><td>${esc(i.desc)}</td><td>${esc(i.un)}</td><td class="n">${esc(i.cant)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Agrega insumos en el formulario</td></tr>'}
+ <table><thead><tr><th style="width:32px">#</th><th style="width:80px">Cantidad</th><th>Detalle</th></tr></thead><tbody>
+ ${its.length?its.map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.cant)}</td><td>${esc(i.desc)}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">Agrega insumos en el formulario</td></tr>'}
  </tbody></table><div style="text-align:right;margin-top:6px;font-size:12px"><b>${its.length}</b> líneas · <b>${tot.toLocaleString('es-CL')}</b> unidades en total</div>
  ${g.obs?`<div class="sh-obs"><b>Observaciones:</b> ${esc(g.obs)}</div>`:''}
  ${g.fotos?.length?`<div class="sh-ph">${g.fotos.map(f=>`<img src="${esc(f)}" alt="Foto de respaldo">`).join('')}</div>`:''}
@@ -341,11 +338,11 @@ function makePDF(g){const{jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',forma
  const meta=[['Fecha',fdate(g.fecha)],['Bodega de origen',g.origen],['Centro de cultivo',g.destino],['Piloto',g.solicitante],['Despachado por',g.despachador]];
  meta.forEach(([l,v],i)=>{const x=i%2?W/2+2:M+5,yy=y+Math.floor(i/2)*10;d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(120);d.text(l,x,yy);d.setFontSize(10);d.setTextColor(20);d.text(d.splitTextToSize(v||'—',W/2-M-4)[0],x,yy+4.5)});
  y+=28;
- const cols=[[M,'#',8],[M+8,'Código',26],[M+34,'Descripción',96],[M+130,'Unidad',24],[W-M,'Cantidad',0]];
- const head=()=>{d.setFillColor(...brick);d.rect(M,y,W-2*M,7,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(8.5);cols.forEach(([x,t],i)=>d.text(t,i===4?x-2:x+2,y+4.8,i===4?{align:'right'}:{}));y+=7;d.setTextColor(20);d.setFont('helvetica','normal');d.setFontSize(9.5)};
+ const cols=[[M,'#'],[M+10,'Cantidad'],[M+36,'Detalle']];
+ const head=()=>{d.setFillColor(...brick);d.rect(M,y,W-2*M,7,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(8.5);cols.forEach(([x,t])=>d.text(t,x+2,y+4.8));y+=7;d.setTextColor(20);d.setFont('helvetica','normal');d.setFontSize(9.5)};
  head();const its=g.items.filter(i=>i.desc||i.cant);
- its.forEach((it,k)=>{const lines=d.splitTextToSize(it.desc||'',92);const h=Math.max(7,lines.length*4.4+3);if(y+h>270){d.addPage();y=M;head()}
-  d.text(String(k+1),M+2,y+5);d.text(d.splitTextToSize(it.cod||'',24)[0]||'',M+10,y+5);d.text(lines,M+36,y+5);d.text(it.un||'',M+132,y+5);d.text(String(it.cant||''),W-M-2,y+5,{align:'right'});y+=h;d.setDrawColor(225);d.line(M,y,W-M,y)});
+ its.forEach((it,k)=>{const lines=d.splitTextToSize(it.desc||'',W-2*M-40);const h=Math.max(7,lines.length*4.4+3);if(y+h>270){d.addPage();y=M;head()}
+  d.text(String(k+1),M+2,y+5);d.text(String(it.cant||''),M+12,y+5);d.text(lines,M+38,y+5);y+=h;d.setDrawColor(225);d.line(M,y,W-M,y)});
  const tot=its.reduce((a,i)=>a+(parseFloat(i.cant)||0),0);y+=5;d.setFontSize(9);d.text(its.length+' líneas · '+tot.toLocaleString('es-CL')+' unidades en total',W-M,y,{align:'right'});y+=8;
  if(g.obs){const l=d.splitTextToSize('Observaciones: '+g.obs,W-2*M);if(y+l.length*4.5>260){d.addPage();y=M}d.text(l,M,y);y+=l.length*4.5+4}
  if(g.fotos?.length){if(y+48>255){d.addPage();y=M}d.setFontSize(8);d.setTextColor(120);d.text('Fotos de respaldo',M,y);y+=3;g.fotos.forEach((f,i)=>{try{d.addImage(f,'JPEG',M+i*60,y,56,42)}catch(e){}});y+=48;d.setTextColor(20)}
