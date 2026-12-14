@@ -9,6 +9,13 @@ App web para emitir guías de despacho internas de insumos desde bodega.
 - Descarga en PDF con el logo de Submarina Chiloé
 - Historial con búsqueda y estados (emitida, entregada, anulada)
 
+## Instalar en el celular
+
+- **Android (Chrome):** abrir el link → menú ⋮ → *Instalar app*.
+- **iPhone (Safari):** abrir el link → *Compartir* → *Agregar a inicio*.
+
+Una vez abierta, funciona también sin conexión.
+
 ## Uso
 
 Abrir `index.html` en el navegador o publicarla con GitHub Pages
