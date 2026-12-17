@@ -84,7 +84,9 @@ main{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
 .ft{position:relative;width:96px;height:96px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .ft img{width:100%;height:100%;object-fit:cover}
 .ft button{position:absolute;top:4px;right:4px;min-height:28px;width:28px;padding:0;border-radius:50%;background:#151412;color:#fff;border:0}
-.add{width:96px;height:96px;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mute);cursor:pointer;padding:6px}
+.add{width:96px;height:96px;border:2px dashed var(--line);border-radius:8px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--mute);cursor:pointer;padding:6px;background:transparent}
+.add#camAdd{border-style:solid;border-color:var(--navy);color:var(--navy);background:light-dark(#eaf1f8,#1b2547)}
+:root[data-theme=dark] .add#camAdd,.add#camAdd{color:light-dark(#262a85,#cfe3ff)}
 .add:hover{border-color:var(--brick);color:var(--brick)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .msg{margin-top:12px;font-size:15px;min-height:1.5em}
@@ -147,9 +149,10 @@ canvas.sig{display:block;width:100%;height:140px;background:#fff;border:1px dash
    </div>
 
    <div class="sec">
-    <h3>Fotos de respaldo</h3>
+    <h3>Fotos de respaldo <span style="font-size:14px;font-weight:400;color:var(--mute)">máx. 3</span></h3>
     <div class="fotos" id="fotos"></div>
     <input type="file" id="fotoIn" accept="image/*" multiple hidden>
+    <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
    </div>
 
    <div class="sec">
@@ -296,15 +299,15 @@ function renderItems(){$('items').innerHTML=F.items.map((it,i)=>`<div class="it"
  <div><label>Cantidad</label><input data-k="cant" type="number" min="0" step="any" inputmode="decimal" value="${esc(it.cant)}"></div>
  <div><label>Detalle</label><input data-k="desc" value="${esc(it.desc)}" placeholder="Ej: Cajas de guantes de nitrilo talla M"></div>
  <button type="button" data-del="${i}" aria-label="Quitar línea">×</button></div>`).join('')}
-function renderFotos(){$('fotos').innerHTML=F.fotos.map((f,i)=>`<div class="ft"><img src="${esc(f)}" alt="Foto ${i+1}"><button type="button" data-fdel="${i}" aria-label="Quitar foto">×</button></div>`).join('')+(F.fotos.length<3?'<button type="button" class="add" id="fotoAdd">+ Foto<br>(máx. 3)</button>':'')}
+function renderFotos(){$('fotos').innerHTML=F.fotos.map((f,i)=>`<div class="ft"><img src="${esc(f)}" alt="Foto ${i+1}"><button type="button" data-fdel="${i}" aria-label="Quitar foto">×</button></div>`).join('')+(F.fotos.length<3?'<button type="button" class="add" id="camAdd"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Tomar foto</span></button><button type="button" class="add" id="fotoAdd"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg><span>Galería</span></button>':'')}
 $('form').addEventListener('input',e=>{const t=e.target;const row=t.closest('.it');if(row){F.items[+row.dataset.i][t.dataset.k]=t.value}else if(t.id.startsWith('f-'))F[t.id.slice(2)]=t.value;if(t.id==='f-despachador')$('sgDName').textContent=t.value||'—';saveDraft();preview()});
 $('form').addEventListener('click',e=>{const t=e.target;
  if(t.dataset.del!=null){F.items.splice(+t.dataset.del,1);if(!F.items.length)F.items.push({cod:'',desc:'',un:'un',cant:''});renderItems();saveDraft();preview()}
  if(t.dataset.fdel!=null){F.fotos.splice(+t.dataset.fdel,1);renderFotos();saveDraft();preview()}
- if(t.id==='fotoAdd')$('fotoIn').click();
+ const ab=t.closest('.add');if(ab)$(ab.id==='camAdd'?'camIn':'fotoIn').click();
  if(t.dataset.clr){const k='firma'+t.dataset.clr;F[k]=null;(t.dataset.clr==='D'?sigD:sigR).load(null);saveDraft();preview()}});
 $('addItem').onclick=()=>{F.items.push({cod:'',desc:'',un:'un',cant:''});renderItems();const ins=$('items').querySelectorAll('.it:last-of-type input[data-k=desc]');ins[0]?.focus();saveDraft()};
-$('fotoIn').onchange=async e=>{for(const f of[...e.target.files].slice(0,3-F.fotos.length)){try{F.fotos.push((await shrink(f,1000,'image/jpeg',.62)).src)}catch(er){}}e.target.value='';renderFotos();saveDraft();preview()};
+$('fotoIn').onchange=$('camIn').onchange=async e=>{for(const f of[...e.target.files].slice(0,3-F.fotos.length)){try{F.fotos.push((await shrink(f,1000,'image/jpeg',.62)).src)}catch(er){}}e.target.value='';renderFotos();saveDraft();preview()};
 $('clear').onclick=()=>{F=blank();saveDraft();fillForm();msg('', '')};
 function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+c}
 
